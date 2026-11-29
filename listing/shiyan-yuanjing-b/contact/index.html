@@ -88,6 +88,10 @@ a{transition:color .18s var(--ease),background-color .18s var(--ease),border-col
    用户反馈「标题上方的字不见了」。sticky 后总高约 66px（品牌行 29 + 导航行 37），
    只占手机屏 8%，正文仍完整可读。 */
 @media (max-width:720px){
+  /* ⚠️ 2026-11-29 移动端「显示不全」兜底: 窄屏栅格强制单列,
+     杜绝 minmax 最小列宽把页面撑出横向滚动条 (实测320px溢出13px) */
+  .grid{grid-template-columns:1fr}
+  .links{grid-template-columns:1fr}
   .topnav{position:sticky;top:0}
   .topnav .inner{padding:0 12px}
   .topnav .brand{flex:1 0 100%;font-size:14px;padding:9px 0 0;line-height:1.3}
@@ -125,7 +129,10 @@ a{transition:color .18s var(--ease),background-color .18s var(--ease),border-col
 .card h3{color:var(--brand-2);font-size:16.5px;font-weight:700;margin:18px 0 8px;letter-spacing:.01em}
 .card p{margin-bottom:10px;color:var(--ink-2);overflow-wrap:anywhere}
 .card p:last-child{margin-bottom:0}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+/* ⚠️ 2026-11-29 修移动端横向溢出13px: minmax(300px,1fr) 的 300px **最小列宽**
+   在 320px 视口(减padding=296px)撑破容器 ⇒ 页面横向滚动, 右侧内容看不全。
+   ⇒ 用 min(300px,100%) 让窄屏自动退化为单列。 */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:12px}
 .item{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-ctl);padding:14px 15px;
   transition:border-color .18s var(--ease),box-shadow .18s var(--ease),transform .18s var(--ease)}
 .item:hover{border-color:#c9cef0;box-shadow:var(--sh-1);transform:translateY(-1px)}
