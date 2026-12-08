@@ -178,6 +178,57 @@
     list.scrollTop = list.scrollHeight;
   }
 
+  /* ---------------- 离线降级 ----------------
+   * 2026-12-08: chat.szjacky.com 的桥接后端从未部署 (bx-chat 隧道 CONNECTIONS 为空,
+   * Cloudflare 返回 530/1033)。旧逻辑是重试 4 次后往对话里丢一句技术性错误
+   * 「网络异常」，但输入框和快捷按钮还留着 ⇒ 访客会连续撞墙好几次才放弃,
+   * 这是把询盘直接推走。
+   *
+   * 现在的行为: 配置接口失败 ⇒ 切离线模式
+   *   ① 隐藏输入框和快捷问题 (不给假希望)
+   *   ② 头部副标题改成「庄生直联」
+   *   ③ 对话区插入醒目的一键拨号卡片 (tel: 链接, 手机点一下直接拨)
+   *   ④ 幂等: 多次调用只插一张卡片
+   * ★ 不做持久化 ⇒ 下次刷新页面会重新尝试连接; 后端一旦恢复, 在线功能自动回来。
+   */
+  var offline = false;
+  function offlineMode() {
+    if (offline) return;
+    offline = true;
+
+    var chips = panel.querySelector("#bxChips");
+    var foot = panel.querySelector("#bxChatFoot");
+    if (chips) chips.style.display = "none";
+    if (foot) foot.style.display = "none";
+
+    var headB = panel.querySelector("#bxChatHead b");
+    if (headB) headB.textContent = "联系庄生";
+    var sub = panel.querySelector("#bxChatHead span");
+    if (sub) sub.textContent = "电话 / 微信直联 · 房源答疑";
+
+    var tip = panel.querySelector("#bxChatTip");
+    if (tip) tip.textContent = "看房请提前一天预约 · 庄生 13923838418";
+
+    // ★ 关键: greet() 和 start() 是同时触发的, 欢迎语「都可以直接问我」会先画出来。
+    //   若不清掉, 访客会先看到"可以问我"再看到"不在线" ⇒ 自相矛盾, 观感更像故障。
+    var msgs = list.querySelectorAll(".bxMsg");
+    for (var i = 0; i < msgs.length; i++) {
+      if (msgs[i].textContent.indexOf("都可以直接问我") >= 0) msgs[i].remove();
+    }
+
+    var card = document.createElement("div");
+    card.className = "bxMsg";
+    card.innerHTML =
+      '<div class="bxBubble" style="background:#fff8e1;border:1px solid #ffe082">' +
+      "在线客服这会儿没接通，<b>直接联系庄生最快</b> —— 价格、户型、看房时间都能当场问清。" +
+      '<a href="tel:13923838418" style="display:block;margin-top:9px;padding:11px;text-align:center;' +
+      'background:#1a237e;color:#fff;border-radius:9px;font-weight:700;font-size:16px;text-decoration:none">' +
+      "📞 一键拨打 13923838418</a>" +
+      "</div>";
+    list.appendChild(card);
+    list.scrollTop = list.scrollHeight;
+  }
+
   function greet() {
     if (greeted || list.querySelector(".bxMsg")) return;
     greeted = true;
@@ -205,7 +256,11 @@
 
   function start() {
     if (cfgReady) return cfgReady;
-    cfgReady = fetchRetry(API_CFG, null, 4)
+    // ★ 2026-12-08: 重试从 4 次降到 2 次。
+    //   后端 530 时 fetch 会因 CORS/连接失败而 reject, 走的是重试分支,
+    //   间隔 1200*n ms ⇒ 4 次 = 1.2+2.4+3.6 = 7.2 秒访客才看到反应。
+    //   访客不会等 7 秒 ⇒ 2 次(约 3.6 秒)足够覆盖真实抖动, 之后直接降级到电话。
+    cfgReady = fetchRetry(API_CFG, null, 2)
       .then(function (r) { return r.ok ? r.json() : Promise.reject(0); })
       .then(function (c) {
         token = c.token;
@@ -215,7 +270,7 @@
       })
       .catch(function () {
         cfgReady = null;          // 允许下次重试
-        fail("在线接待暂时连接不上，请稍后再试或直接拨打庄生电话 13923838418。");
+        offlineMode();            // 2026-12-08: 后端不可用 ⇒ 直联降级, 不再丢技术错误
         throw 0;
       });
     return cfgReady;
@@ -288,9 +343,9 @@
       }, 2);
     }).then(function (r) {
       if (r.status === 429) { fail("发送太频繁啦，稍等一下再发。"); }
-      else if (!r.ok) { fail("发送失败，请稍后重试或拨打 13923838418。"); }
+      else if (!r.ok) { offlineMode(); }   // 2026-12-08: 非 429 的失败基本都是后端挂了
     }).catch(function () {
-      fail("网络异常，请稍后重试或拨打 13923838418。");
+      offlineMode();                        // 2026-12-08: 网络层失败同样直联降级
     });
   }
 
