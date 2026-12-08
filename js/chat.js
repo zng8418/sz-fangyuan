@@ -155,7 +155,15 @@
     typing(false);
     if (d.type === "user") add("bxMe", "我", d.text, d.id);
     else if (d.type === "reply") add("", "小乐", d.text, d.id);
-    else if (d.type === "staff") add("bxStaff", "庄生", d.text, d.id);
+    else if (d.type === "staff") { add("bxStaff", "庄生", d.text, d.id); markStaff(); }
+  }
+
+  /* 一旦庄生插话, 头部就改成双人, 否则「小乐在线」配着庄生的回复会让访客疑惑 */
+  function markStaff() {
+    var sub = panel.querySelector("#bxChatHead span");
+    if (sub && sub.textContent.indexOf("庄生") < 0) {
+      sub.textContent = "小乐 + 庄生 · 房源答疑";
+    }
   }
 
   function typing(on) {
@@ -305,6 +313,7 @@
           var who = it.role === "user" ? "我" : (it.role === "staff" ? "庄生" : "小乐");
           var cls = it.role === "user" ? "bxMe" : (it.role === "staff" ? "bxStaff" : "");
           add(cls, who, it.text, it.id);
+          if (it.role === "staff") markStaff();
         });
       })
       .catch(function () {});
