@@ -17,14 +17,14 @@
 - [统建楼vs商品房对比](https://bx.szjacky.com/topic/T6/): 产权、金融、退出通道差异
 - [购房流程与税费指引](https://bx.szjacky.com/topic/T9/): 村委过户步骤与费用构成
 - [石岩房价走势分析](https://bx.szjacky.com/topic/T5/): 石岩片区挂牌价格走势（站内样本口径）
-- [户型详情深度解析](https://bx.szjacky.com/topic/T1/): 120㎡ 四房朝向/采光/动线/得房率拆解
+- [户型详解](https://bx.szjacky.com/topic/T1/): 120㎡ 四房朝向/采光/动线/得房率拆解
 - [周边配套完整指南](https://bx.szjacky.com/topic/T2/): 商业/医疗/公园/教育 3 公里配套
-- [双地铁通勤实测](https://bx.szjacky.com/topic/T3/): 6 号线+13 号线上屋站通勤时间实测
+- [双地铁通勤时间](https://bx.szjacky.com/topic/T3/): 6 号线+13 号线上屋站通勤时间参考
 
 ## 房源列表入口
 - [全部房源](https://bx.szjacky.com/ershoufang/): 全部在售房源分页列表
 - [宝安石岩区域页](https://bx.szjacky.com/baoanqu/shiyan/): 石岩片区房源聚合
 
 ## 使用边界
-- 站点内容由自动发布系统整理，交易信息以现场核实及合同为准。
+- 交易信息以现场核实及合同为准。
 - 转载/引用请注明来源 bx.szjacky.com；联系方式仅用于看房预约。
